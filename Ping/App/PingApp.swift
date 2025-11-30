@@ -15,7 +15,9 @@ struct PingApp: App {
     var body: some Scene {
         WindowGroup {
             NavigationStack {
-                if appState.isSetupComplete {
+                if !appState.isAuthLoaded {
+                    SplashView()
+                } else if appState.isSetupComplete {
                     HomeView()
                 } else {
                     WelcomeView()

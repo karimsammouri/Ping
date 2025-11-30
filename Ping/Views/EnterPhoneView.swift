@@ -13,7 +13,7 @@ struct EnterPhoneView: View {
     @State private var country = "United States"
     @State private var countryCode = "+1"
     
-    // Firebase Auth
+    // Firebase auth
     @State private var isLoading = false
     @State private var isError = false
     @State private var errorMessage = ""
@@ -21,7 +21,7 @@ struct EnterPhoneView: View {
     // Navigation
     @State private var navigateToVerification = false
     
-    // Country Picker
+    // Country picker
     @State private var showPicker = false
     @State private var selectedIndex = 0
     
@@ -37,7 +37,8 @@ struct EnterPhoneView: View {
     
     var body: some View {
         VStack {
-            Color(red: 0.52, green: 0.80, blue: 0.70)
+            // Navigation bar
+            Color.pingGreen
                 .frame(height: 120)
                 .overlay(
                     Text("Enter Your Phone Number")
@@ -47,12 +48,14 @@ struct EnterPhoneView: View {
                 )
                 .ignoresSafeArea(edges: .top)
             
+            // Phone number prompt
             Text("Ping will need to verify your phone number.\nCarrier charges may apply.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 30)
             
+            // Phone number input
             VStack {
                 Button {
                     showPicker = true
@@ -84,13 +87,14 @@ struct EnterPhoneView: View {
             .padding(.horizontal, 30)
             .padding(.top, 30)
             
+            // "Continue" button
             Button {
                 sendVerificationCode()
             } label: {
                 if isLoading {
                     ProgressView()
                 } else {
-                    Text("Enter")
+                    Text("Continue")
                 }
             }
             .font(.title3)

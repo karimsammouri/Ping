@@ -19,7 +19,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
     
     // Tells the delegate that the app successfully registered with Apple Push Notification service (APNs).
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
-        Auth.auth().setAPNSToken(deviceToken, type: .sandbox)
+            Auth.auth().setAPNSToken(deviceToken, type: .sandbox)
     }
     
     // Tells the app that a remote notification arrived that indicates there is data to be fetched.

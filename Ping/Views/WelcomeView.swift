@@ -12,8 +12,9 @@ struct WelcomeView: View {
         VStack {
             Spacer()
             
+            // Ping logo
             RoundedRectangle(cornerRadius: 30)
-                .fill(Color(red: 0.52, green: 0.80, blue: 0.70))
+                .fill(Color.pingGreen)
                 .frame(width: 160, height: 160)
                 .overlay(
                     Text("PING")
@@ -24,9 +25,11 @@ struct WelcomeView: View {
             
             Spacer()
             
+            // Welcome text
             Text("Welcome to Ping")
                 .font(.largeTitle)
 
+            // "Agree & Continue" prompt
             Text("Read our [Privacy Policy](policy). Tap \"Agree & Continue\" to accept the [Terms of Service](tos).")
                 .font(.callout)
                 .foregroundStyle(.secondary)
@@ -36,6 +39,7 @@ struct WelcomeView: View {
             
             Spacer()
             
+            // "Agree & Continue" button
             NavigationLink {
                 EnterPhoneView()
             } label: {

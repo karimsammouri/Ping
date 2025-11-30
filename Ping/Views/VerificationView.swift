@@ -11,7 +11,7 @@ import FirebaseAuth
 struct VerificationView: View {
     @State private var code = ""
     
-    // Firebase Auth
+    // Firebase auth
     @State private var isLoading = false
     @State private var isError = false
     @State private var errorMessage = ""
@@ -24,7 +24,8 @@ struct VerificationView: View {
     
     var body: some View {
         VStack {
-            Color(red: 0.52, green: 0.80, blue: 0.70)
+            // Navigation bar
+            Color.pingGreen
                 .frame(height: 120)
                 .overlay(
                     ZStack {
@@ -38,7 +39,7 @@ struct VerificationView: View {
                             } label: {
                                 Image(systemName: "chevron.left")
                                     .bold()
-                                    .foregroundColor(.white)
+                                    .foregroundStyle(.white)
                                     .padding(.horizontal, 20)
                             }
                             .disabled(isLoading)
@@ -51,18 +52,20 @@ struct VerificationView: View {
                 )
                 .ignoresSafeArea(edges: .top)
             
+            // Verification code prompt
             Text("Enter the 6-digit code we sent to the phone number you entered.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 30)
             
+            // Verification code input
             VStack {
                 TextField("", text: $code, prompt: Text("– – – – – –"))
                     .keyboardType(.numberPad)
                     .multilineTextAlignment(.center)
                     .font(.title)
-                    .foregroundColor(isError ? .red : .primary)
+                    .foregroundStyle(isError ? .red : .primary)
                     .padding(10)
                     .disabled(isLoading)
                     .focused($isCodeFieldFocused)

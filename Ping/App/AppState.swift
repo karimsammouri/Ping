@@ -10,11 +10,13 @@ import FirebaseAuth
 
 class AppState: ObservableObject {
     @Published var isSetupComplete = false
+    @Published var isAuthLoaded = false
     private var authHandle: AuthStateDidChangeListenerHandle?
 
     init() {
         authHandle = Auth.auth().addStateDidChangeListener { [weak self] _, user in
             self?.isSetupComplete = (user != nil)
+            self?.isAuthLoaded = true
         }
     }
 }
