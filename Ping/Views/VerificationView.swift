@@ -38,6 +38,7 @@ struct VerificationView: View {
                                 dismiss()
                             } label: {
                                 Image(systemName: "chevron.left")
+                                    .font(.title3)
                                     .bold()
                                     .foregroundStyle(.white)
                                     .padding(.horizontal, 20)
@@ -48,7 +49,7 @@ struct VerificationView: View {
                             Spacer()
                         }
                     }
-                        .padding(.top, 55)
+                    .padding(.top, 55)
                 )
                 .ignoresSafeArea(edges: .top)
             

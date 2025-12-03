@@ -9,58 +9,91 @@ import SwiftUI
 import FirebaseAuth
 
 struct HomeView: View {
-    @State private var searchText = ""
-    
-    // Mock data; replace with Firebase later
-    @State private var contacts: [PingContact] = [
-        .init(name: "Mom", lastPing: "1 minute ago", isMuted: false),
-        .init(name: "Sam Vaughan", lastPing: "3 minutes ago", isMuted: true),
-        .init(name: "Charles Cuffaro", lastPing: "2 hours ago", isMuted: false),
-        .init(name: "Mitch Brewer", lastPing: "1 day ago", isMuted: false),
-        .init(name: "Sara Sammouri", lastPing: "1 day ago", isMuted: true)
-    ]
-    
-    @State private var inviteList: [String] = [
-        "Dad", "Ben Lovick"
-    ]
-    
-    var filteredContacts: [PingContact] {
-        if searchText.isEmpty { return contacts }
-        return contacts.filter { $0.name.lowercased().contains(searchText.lowercased())
-        }
-    }
+    @StateObject private var viewModel = HomeViewModel()
     
     var body: some View {
-        VStack(spacing: 0){
-            header
+        VStack(spacing: 0) {
+            // Navigation bar
+            Color.pingGreen
+                .frame(height: 120)
+                .overlay(
+                    ZStack {
+                        Text("PING")
+                            .font(.custom("ProstoOne-Regular", size: 32))
+                            .foregroundStyle(.white)
+                            .dynamicTypeSize(.large)
+                        
+                        HStack {
+                            Spacer()
+                            
+                            Button {
+                                // Go to SettingsView
+                                // Temporary logout
+                                try? Auth.auth().signOut()
+                            } label: {
+                                Image(systemName: "gearshape")
+                                    .font(.title3)
+                                    .bold()
+                                    .foregroundStyle(.white)
+                                    .padding(.horizontal, 20)
+                            }
+                        }
+                    }
+                    .padding(.top, 55)
+                )
             
-            searchBar
+            // Search bar
+            HStack {
+                Image(systemName: "magnifyingglass")
+                    .foregroundStyle(.gray)
+                
+                TextField("Search", text: $viewModel.searchText)
+            }
+            .padding(10)
+            .background(Color(.systemGray5))
+            .cornerRadius(15)
+            .padding()
             
+            // Scroll view
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 0) {
-                    ForEach(filteredContacts) {
-                        contact in
-                        contactRow(contact)
-                        Divider()
-                            .padding(.leading, 15)
+                LazyVStack(spacing: 0) {
+                    // Ping contacts
+                    if viewModel.contacts.isEmpty {
+                        Text("None of your contacts are on Ping")
+                            .font(.headline)
+                            .foregroundStyle(.secondary)
+                            .padding(.top, 30)
+                    } else {
+                        if viewModel.filteredContacts.isEmpty {
+                            Text("No Ping contacts match your search")
+                                .font(.headline)
+                                .foregroundStyle(.secondary)
+                                .padding(.top, 30)
+                        } else {
+                            ForEach(viewModel.filteredContacts) { contact in
+                                contactRow(contact)
+                                Divider()
+                                    .padding(.leading)
+                            }
+                        }
                     }
                     
-                    if !inviteList.isEmpty {
-                        inviteSectionHeader
-                    }
-                    
-                    ForEach(inviteList, id: \.self) { name in
-                        inviteRow(name)
-                        Divider()
-                            .padding(.leading, 15)
+                    // Invite list
+                    if !viewModel.inviteList.isEmpty {
+                        Text("Invite To Ping")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .padding(.top, 30)
+                        
+                        ForEach(viewModel.inviteList) { contact in
+                            inviteRow(contact)
+                            Divider()
+                                .padding(.leading)
+                        }
                     }
                 }
             }
-            
-            Text("You are signed into Ping!")
-            Button("Logout") {
-                try? Auth.auth().signOut()
-            }
+            .padding(.bottom, 1)
         }
         .dynamicTypeSize(.xSmall ... .xxxLarge)
         .navigationBarHidden(true)
@@ -69,71 +102,30 @@ struct HomeView: View {
     
     // MARK: - Components
     
-    private var header: some View {
-        ZStack {
-            Color.pingGreen
-                .frame(height: 110)
-            
-            HStack {
-                Spacer()
-                
-                Text("PING")
-                    .font(.custom("ProstoOne-Regular", size: 32))
-                    .foregroundStyle(.white)
-                
-                Spacer()
-                
-                Button {
-                    // Go to SettingsView
-                } label: {
-                    Image(systemName: "gearshape")
-                        .font(.title2)
-                        .foregroundStyle(.white)
-                        .padding(.trailing, 20)
-                }
-            }
-            .padding(.top, 40)
-        }
-    }
-    
-    private var searchBar: some View {
-        HStack {
-            Image(systemName: "magnifyingglass")
-                .foregroundStyle(.gray)
-            
-            TextField("Search", text: $searchText)
-            
-            Image(systemName: "mic")
-                .foregroundStyle(.gray)
-        }
-        .padding(12)
-        .background(Color(.systemGray5))
-        .cornerRadius(12)
-        .padding(.horizontal)
-        .padding(.vertical, 8)
-    }
-    
+    // Ping contact row
     private func contactRow(_ contact: PingContact) -> some View {
         HStack {
-            VStack(alignment: .leading, spacing: 3) {
+            // Name and ping description
+            VStack(alignment: .leading) {
                 Text(contact.name)
                     .font(.headline)
                 
-                Text("Pinged you \(contact.lastPing)")
+                Text(contact.lastPingDescription)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
             
             Spacer()
             
+            // Ping actions
             Button {
                 // Ping button action
             } label: {
                 Image(systemName: "bell")
                     .font(.title3)
                     .foregroundStyle(.gray)
+                    .frame(width: 30)
             }
-            .padding(.horizontal, 4)
             
             Button {
                 // Mute toggle
@@ -141,43 +133,36 @@ struct HomeView: View {
                 Image(systemName: contact.isMuted ? "speaker.slash" : "speaker.wave.2")
                     .font(.title3)
                     .foregroundStyle(.gray)
+                    .frame(width: 30)
             }
         }
-        .padding(.horizontal)
-        .frame(height: 60)
+        .padding()
+        .frame(height: 70)
     }
     
-    private var inviteSectionHeader: some View {
-        Text("Invite To Ping")
-            .font(.subheadline)
-            .foregroundStyle(.secondary)
-            .frame(maxWidth: .infinity, alignment: .center)
-            .padding(.vertical, 10)
-    }
-    
-    private func inviteRow(_ name: String) -> some View {
+    // Invite list row
+    private func inviteRow(_ contact: InviteContact) -> some View {
         HStack {
-            Text(name)
+            Text(contact.name)
                 .font(.headline)
             
             Spacer()
             
             Button("Invite") {
-                // Invite action
+                invite(contact)
             }
         }
-        .padding(.horizontal)
+        .padding()
         .frame(height: 50)
     }
-}
-
-// MARK: - Model
-
-struct PingContact: Identifiable {
-    let id = UUID()
-    let name: String
-    let lastPing: String
-    var isMuted: Bool
+    
+    private func invite(_ contact: InviteContact) {
+        let body = "You've been pinged!\n\nDownload Ping on the App Store to start pinging your friends."
+        let encodedBody = body.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
+        if let url = URL(string: "sms:\(contact.phone)&body=\(encodedBody)") {
+            UIApplication.shared.open(url)
+        }
+    }
 }
 
 #Preview {
