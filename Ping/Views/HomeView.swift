@@ -103,14 +103,14 @@ struct HomeView: View {
     // MARK: - Components
     
     // Ping contact row
-    private func contactRow(_ contact: PingContact) -> some View {
+    private func contactRow(_ contact: Contact) -> some View {
         HStack {
             // Name and ping description
             VStack(alignment: .leading) {
-                Text(contact.name)
+                Text(contact.displayName)
                     .font(.headline)
                 
-                Text(contact.lastPingDescription)
+                Text(/*contact.lastPingDescription*/"You pinged 1 min ago")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
@@ -130,7 +130,7 @@ struct HomeView: View {
             Button {
                 // Mute toggle
             } label: {
-                Image(systemName: contact.isMuted ? "speaker.slash" : "speaker.wave.2")
+                Image(systemName: /*contact.isMuted ? "speaker.slash" :*/ "speaker.wave.2")
                     .font(.title3)
                     .foregroundStyle(.gray)
                     .frame(width: 30)
@@ -141,9 +141,9 @@ struct HomeView: View {
     }
     
     // Invite list row
-    private func inviteRow(_ contact: InviteContact) -> some View {
+    private func inviteRow(_ contact: Contact) -> some View {
         HStack {
-            Text(contact.name)
+            Text(contact.displayName)
                 .font(.headline)
             
             Spacer()
@@ -156,7 +156,8 @@ struct HomeView: View {
         .frame(height: 50)
     }
     
-    private func invite(_ contact: InviteContact) {
+    @MainActor
+    private func invite(_ contact: Contact) {
         let body = "You've been pinged!\n\nDownload Ping on the App Store to start pinging your friends."
         let encodedBody = body.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
         if let url = URL(string: "sms:\(contact.phone)&body=\(encodedBody)") {

@@ -127,6 +127,7 @@ struct EnterPhoneView: View {
         return input.filter { $0.isNumber }
     }
     
+    @MainActor
     private func sendVerificationCode() {
         isLoading = true
         let number = formattedPhoneNumber

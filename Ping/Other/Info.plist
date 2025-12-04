@@ -22,5 +22,7 @@
 		<string>fetch</string>
 		<string>remote-notification</string>
 	</array>
+    <key>NSContactsUsageDescription</key>
+    <string>Ping needs access to your contacts to help you connect with your friends.</string>
 </dict>
 </plist>

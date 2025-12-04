@@ -8,6 +8,7 @@
 import Foundation
 import FirebaseAuth
 
+@MainActor
 class AppState: ObservableObject {
     @Published var isSetupComplete = false
     @Published var isAuthLoaded = false

@@ -120,6 +120,7 @@ struct VerificationView: View {
         return String(digits.prefix(6))
     }
     
+    @MainActor
     private func verifyCode() {
         guard !isLoading else { return }
         isLoading = true
