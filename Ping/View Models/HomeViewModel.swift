@@ -18,7 +18,15 @@ class HomeViewModel: ObservableObject {
     var filteredContacts: [Contact] {
         if searchText.isEmpty { return contacts }
         return contacts.filter {
-            $0.displayName.lowercased().contains(searchText.lowercased()) }
+            $0.displayName.localizedCaseInsensitiveContains(searchText)
+        }
+    }
+    
+    var filteredInviteContacts: [Contact] {
+        if searchText.isEmpty { return inviteList }
+        return inviteList.filter {
+            $0.displayName.localizedCaseInsensitiveContains(searchText)
+        }
     }
     
     init() {
@@ -52,62 +60,37 @@ class HomeViewModel: ObservableObject {
         contacts = loadMockData() // later this will be Firebase-matched users
     }
     
-//    private func sortKey(for c: Contact) -> String {
-//        // 1. Determine base name to sort on
-//        let base: String
-//
-//        if !c.familyName.isEmpty && !c.familyName.first!.isNumber {
-//            // Normal last name (starts with letter)
-//            base = c.familyName
-//        } else if !c.givenName.isEmpty {
-//            // Use given name if last name is missing OR starts with a number
-//            base = c.givenName
-//        } else {
-//            // Unnamed contact → force to bottom
-//            return "zzz_unnamed_contact"
-//        }
-//
-//        // 2. Normalize name for sorting (strip punctuation)
-//        let cleaned = base
-//            .replacingOccurrences(of: "[()\\[\\]{}]", with: "", options: .regularExpression)
-//            .replacingOccurrences(of: "[^A-Za-z0-9 ]", with: "", options: .regularExpression)
-//            .trimmingCharacters(in: .whitespacesAndNewlines)
-//            .lowercased()
-//
-//        return cleaned
-//    }
-    
-    private func sortKey(for c: Contact) -> String {
-        // 1. Determine preferred sort base: last name first
-        let rawLast = c.familyName.trimmingCharacters(in: .whitespacesAndNewlines)
-        let rawFirst = c.givenName.trimmingCharacters(in: .whitespacesAndNewlines)
+    private func sortKey(for contact: Contact) -> String {
+        // 1. Extract names and remove extra spaces
+        let last = contact.familyName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let first = contact.givenName.trimmingCharacters(in: .whitespacesAndNewlines)
 
-        // 2. Construct a normalized "last name first" key
+        // 2. Build "last-name-first" base string
         let base: String
-        if !rawLast.isEmpty {
-            base = "\(rawLast) \(rawFirst)"
-        } else if !rawFirst.isEmpty {
+        if !last.isEmpty {
+            base = "\(last) \(first)"
+        } else if !first.isEmpty {
             // No last name → sort by first name
-            base = rawFirst
+            base = first
         } else {
             // Unnamed → force bottom
             return "4_unnamed_contact"
         }
 
-        // 3. Clean for sorting (strip punctuation)
+        // 3. Strip punctuation and only keep letters, numbers, and middle spaces
         let cleaned = base
             .replacingOccurrences(of: "[()\\[\\]{}]", with: "", options: .regularExpression)
-            .replacingOccurrences(of: "[^A-Za-z0-9 ]", with: "", options: .regularExpression)
+            .replacingOccurrences(of: "[^\\p{L}\\p{N} ]", with: "", options: .regularExpression)
             .trimmingCharacters(in: .whitespacesAndNewlines)
             .lowercased()
 
         // 4. Categorize based on first alphabetical character
-        guard let first = cleaned.first else { return "4_unnamed_contact" }
+        guard let firstChar = cleaned.first else { return "4_unnamed_contact" } // Empty; treat as unnamed
 
-        if first.isLetter {
+        if firstChar.isLetter {
             return "1_\(cleaned)"   // Alphabetic
         }
-        if first.isNumber {
+        if firstChar.isNumber {
             return "2_\(cleaned)"   // Numeric
         }
         return "3_\(cleaned)"       // Symbolic

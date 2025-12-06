@@ -79,13 +79,13 @@ struct HomeView: View {
                     }
                     
                     // Invite list
-                    if !viewModel.inviteList.isEmpty {
+                    if !viewModel.filteredInviteContacts.isEmpty {
                         Text("Invite To Ping")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                             .padding(.top, 30)
                         
-                        ForEach(viewModel.inviteList) { contact in
+                        ForEach(viewModel.filteredInviteContacts) { contact in
                             inviteRow(contact)
                             Divider()
                                 .padding(.leading)
